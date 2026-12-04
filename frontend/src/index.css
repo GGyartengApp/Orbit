@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Brand: "Midnight + cyan". Cyan is the accent; 600+ are deepened teal
+     so text/fills stay readable (>=4.5:1) on the light page. */
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffbff;
+  --color-brand-200: #a5f5ff;
+  --color-brand-300: #67ecff;
+  --color-brand-400: #22e6ff;
+  --color-brand-500: #00c4e0;
+  --color-brand-600: #007a94;
+  --color-brand-700: #06627a;
+  --color-brand-800: #0b4d61;
+  --color-brand-900: #0d3c4d;
+  --color-brand-950: #062735;
+
+  /* Midnight surfaces for the device frame */
+  --color-night-950: #05070f;
+  --color-night-900: #0b1a33;
+  --color-night-800: #0e3a5c;
+
+  --color-paper: #eef3f7;
+  --color-ink: #050a14;
+  --color-ok: #2fd39a;
+  --color-warn: #ffb347;
+
+  --radius-frame: 2.5rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--color-brand-400); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 3px; border-radius: 6px; }
+  input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+}
+
+/* Translucent panel. Deliberately no backdrop-filter: it sits on static
+   gradients where blur adds nothing visible but costs a repaint every frame. */
+@utility glass {
+  background: rgb(180 235 255 / 0.08);
+  border: 1px solid rgb(160 240 255 / 0.16);
+}
+@utility glass-light {
+  background: rgb(255 255 255 / 0.65);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+/* The large rounded "device" frame: midnight navy, cyan glow, faint HUD grid */
+@utility frame {
+  border-radius: var(--radius-frame);
+  background:
+    linear-gradient(rgb(34 230 255 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgb(34 230 255 / 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
+    radial-gradient(70% 60% at 50% 55%, rgb(34 230 255 / 0.16) 0%, transparent 65%),
+    radial-gradient(110% 90% at 10% 0%, #0e3a5c 0%, transparent 55%),
+    radial-gradient(80% 70% at 95% 100%, rgb(0 196 224 / 0.22) 0%, transparent 60%),
+    linear-gradient(160deg, #0b1a33 0%, #070d1c 55%, #05070f 100%);
+  box-shadow: 0 40px 80px -30px rgb(5 10 20 / 0.6), inset 0 0 0 1px rgb(160 240 255 / 0.08);
+}
+@utility ghost-type {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+  color: rgb(120 230 255 / 0.06);
+  user-select: none;
+  pointer-events: none;
+}
+/* Glowing primary CTA ring */
+@utility ring-pill {
+  box-shadow: 0 0 0 4px rgb(34 230 255 / 0.18), 0 0 36px -6px rgb(34 230 255 / 0.75);
+}
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.skeleton { position: relative; overflow: hidden; background: rgb(11 26 51 / 0.07); }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* Brand marquee: the track holds two copies, so sliding -50% loops seamlessly */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 38s linear infinite; will-change: transform; }
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .marquee-track { animation: none !important; }
+  .marquee-mask { overflow-x: auto; }
+}
